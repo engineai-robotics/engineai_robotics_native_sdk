@@ -56,6 +56,11 @@ class GamepadInfo {
 
   bool enforce_command = false;
   void Reset();
+
+  /** 清零所有数字键（LB/RB/A/B/X/Y/BACK/START/CROSS_X/CROSS_Y 及 combined_key_value） */
+  void ClearDigitalKeys();
+  /** 清零所有模拟键（LT/RT/LeftStick/RightStick） */
+  void ClearAnalogKeys();
 };
 
 class GamepadTool {

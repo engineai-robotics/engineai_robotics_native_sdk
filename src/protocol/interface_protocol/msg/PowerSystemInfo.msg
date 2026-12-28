@@ -1,0 +1,3 @@
+int64 battery_timestamp
+PowerInfo power_info
+BatteryInfo battery_info

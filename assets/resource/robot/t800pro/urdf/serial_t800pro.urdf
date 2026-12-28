@@ -938,7 +938,7 @@
     <child link="LINK_WRIST_PITCH_L" />
     <origin xyz="0.030857 0.010504 -0.13955" rpy="0 0 0" />
     <axis xyz="0 0.99744 0.071497" />
-    <limit lower="-0.436" upper="0.436" effort="5" velocity="1" />
+    <limit lower="-0.436" upper="0.436" effort="5" velocity="8" />
   </joint>
 
   <joint name="J19_WRIST_ROLL_L" type="revolute">
@@ -946,7 +946,7 @@
     <child link="LINK_WRIST_ROLL_L" />
     <origin xyz="0 0 0" rpy="0 0 0" />
     <axis xyz="0.9763 -0.015475 0.21589" />
-    <limit lower="-1.047" upper="0.611" effort="5" velocity="1" />
+    <limit lower="-1.047" upper="0.611" effort="5" velocity="14" />
   </joint>
 
   <joint name="J20_THUMB_BASE_L" type="revolute">
@@ -1050,7 +1050,7 @@
     <child link="LINK_WRIST_PITCH_R" />
     <origin xyz="0.030857 -0.010504 -0.13955" rpy="0 0 0" />
     <axis xyz="0 0.99744 -0.071497" />
-    <limit lower="-0.436" upper="0.436" effort="5" velocity="1" />
+    <limit lower="-0.436" upper="0.436" effort="5" velocity="8" />
   </joint>
 
   <joint name="J33_WRIST_ROLL_R" type="revolute">
@@ -1058,7 +1058,7 @@
     <child link="LINK_WRIST_ROLL_R" />
     <origin xyz="0 0 0" rpy="0 0 0" />
     <axis xyz="0.9763 0.015475 0.21589" />
-    <limit lower="-0.611" upper="1.047" effort="5" velocity="1" />
+    <limit lower="-0.611" upper="1.047" effort="5" velocity="14" />
   </joint>
 
   <joint name="J34_THUMB_BASE_R" type="revolute">
