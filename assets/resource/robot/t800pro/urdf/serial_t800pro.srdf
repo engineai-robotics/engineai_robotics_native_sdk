@@ -1,0 +1,53 @@
+<?xml version="1.0" ?>
+<!--This does not replace URDF, and is not an extension of URDF.
+    This is a format for representing semantic information about the robot structure.
+    A URDF file must exist for this robot as well, where the joints and the links that are referenced are defined
+-->
+<robot name="t800pro">
+    <!--GROUPS: Representation of a set of joints and links. This can be useful for specifying DOF to plan for, defining arms, end effectors, etc-->
+    <!--LINKS: When a link is specified, the parent joint of that link (if it exists) is automatically included-->
+    <!--JOINTS: When a joint is specified, the child link of that joint (which will always exist) is automatically included-->
+    <!--CHAINS: When a chain is specified, all the links along the chain (including endpoints) are included in the group. Additionally, all the joints that are parents to included links are also included. This means that joints along the chain and the parent joint of the base link are included in the group-->
+    <!--SUBGROUPS: Groups can also be formed by referencing to already defined group names  -->
+    <!--"Input must be a 7D vector [x(m), y, z, qx, qy, qz, qw]"); -->
+    <!--"mass(kg) CoM"); -->
+    <group name="LEFT_ARM">
+        <chain base_link="LINK_WAIST_YAW" ee_link="LINK_WRIST_ROLL_L" />
+    </group>
+    <group name="RIGHT_ARM">
+        <chain base_link="LINK_WAIST_YAW" ee_link="LINK_WRIST_ROLL_R" />
+    </group>
+    <group name="TORSO">
+        <chain base_link="LINK_BASE" ee_link="LINK_WAIST_YAW" />
+    </group>
+    <group name="HEAD">
+        <chain base_link="LINK_WAIST_YAW" ee_link="LINK_HEAD_YAW" />
+    </group>
+    <group name="LEFT_LEG">
+        <chain base_link="LINK_BASE" ee_link="LINK_ANKLE_ROLL_L" />
+    </group>
+    <group name="RIGHT_LEG">
+        <chain base_link="LINK_BASE" ee_link="LINK_ANKLE_ROLL_R" />
+    </group>
+
+    <group name="LEFT_HAND">
+        <joint name="J20_THUMB_BASE_L"/>
+        <joint name="J21_THUMB_MID_L"/>
+        <joint name="J22_THUMB_TIP_L"/>
+        <joint name="J23_INDEX_BASE_L"/>
+        <joint name="J24_INDEX_TIP_L"/>
+        <joint name="J25_MIDDLE_BASE_L"/>
+        <joint name="J26_MIDDLE_TIP_L"/>
+    </group>
+
+    <group name="RIGHT_HAND">
+        <joint name="J34_THUMB_BASE_R"/>
+        <joint name="J35_THUMB_MID_R"/>
+        <joint name="J36_THUMB_TIP_R"/>
+        <joint name="J37_INDEX_BASE_R"/>
+        <joint name="J38_INDEX_TIP_R"/>
+        <joint name="J39_MIDDLE_BASE_R"/>
+        <joint name="J40_MIDDLE_TIP_R"/>
+    </group>
+
+</robot>

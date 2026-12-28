@@ -41,11 +41,13 @@ class DataStore {
   std::shared_ptr<ContactSignalInfo> reference_contact_signal_info;
 
   GuardedData<std::string> current_motion_task_name;
+  GuardedData<bool> speed_mode_enabled;
 
   GuardedData<JointOverrideCommand> joint_override_command;
   GuardedData<std::unordered_set<int>> joint_override_allowed_indices;
   LedControl led_control_request;
   std::atomic<bool> parallel_by_classic_parser{true};
+  std::atomic<bool> parallel_palms_use_wrist_model{true};
   std::atomic<bool> enable_or_disable_motor{false};
   std::atomic<bool> enabled_motor_state{false};
 };

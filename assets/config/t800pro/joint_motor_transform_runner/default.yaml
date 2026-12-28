@@ -11,9 +11,12 @@ enable_serial_converter: false
 
 enable_joint_override_converter: true
 
+# Use model::TSeriesModel for wrist/palm parallel conversion (false = LinearSolution).
+palms_use_wrist_model: true
+
 joint_override_converter_param:
-  position_clamp: [-10000.0, 10000.0]
-  velocity_clamp: [-10000.0, 10000.0]
-  feed_forward_torque_clamp: [-10000.0, 10000.0]
-  stiffness_clamp: [-10000.0, 10000.0]
-  damping_clamp: [-10000.0, 10000.0]
+  position_clamp: [-6.28318, 6.28318]
+  velocity_clamp: [-10.0, 10.0]
+  feed_forward_torque_clamp: [-30.0, 30.0]
+  stiffness_clamp: [0.0, 1000.0]
+  damping_clamp: [1, 10]

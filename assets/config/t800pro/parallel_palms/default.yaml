@@ -37,3 +37,21 @@ num_actions: 2
 type: t800pro
 use_pitch_roll_ik: true
 flip_forward_y: true
+
+# TSeriesModel wrist kinematics (meters for wrist_params; mm for linear_limits)
+wrist_params: [0.01975, 0.0043, 0.0185, 0.0105, 0.1245]
+linear_limits: [-100.0, 100.0]
+transfer_matrix:
+  left: [[0.0, -1.0], [1.0, 0.0]]
+  right: [[0.0, -1.0], [-1.0, 0.0]]
+torque_transfer_matrix:
+  left: [[0.0, 1.0], [-1.0, 0.0]]
+  right: [[0.0, -1.0], [-1.0, 0.0]]
+joint_limits:  # 2x2, row0 lower, row1 upper [rad]
+  [[-3.141592653589793, -3.141592653589793],
+   [3.141592653589793, 3.141592653589793]]
+q_init: [0.1, 0.1]
+fk_max_iterations: 10
+fk_tolerance: 1.0e-6        # meters
+fk_diff_damping: 1.0e-6
+fk_max_joint_velocity: 10.0  # rad/s
