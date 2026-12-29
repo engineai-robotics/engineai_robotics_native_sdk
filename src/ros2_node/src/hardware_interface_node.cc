@@ -12,7 +12,8 @@ bool HardwareInterfaceNode::Init() {
   auto& variant_store = data::VariantStore::GetInstance();
   gamepad_subscriber_ = variant_store.CreateSubscriber<data::GamepadInfo>("hardware/gamepad_info");
   motor_debug_subscriber_ = variant_store.CreateSubscriber<data::MotorDebug>("hardware/motor_debug");
-  power_info_subscriber_ = variant_store.CreateSubscriber<data::PowerInfo>("hardware/power_info");
+  power_system_info_subscriber_ =
+      variant_store.CreateSubscriber<data::PowerSystemInfo>("hardware/power_system_info");
 
   if (!CreatePublisher() || !CreateSubscription()) {
     return false;
@@ -41,8 +42,11 @@ void HardwareInterfaceNode::Start() {
     motor_debug_timer_->reset();
   }
 
-  if (power_info_timer_) {
-    power_info_timer_->reset();
+  if (power_board_info_timer_) {
+    power_board_info_timer_->reset();
+  }
+  if (power_system_info_timer_) {
+    power_system_info_timer_->reset();
   }
 }
 
@@ -57,8 +61,11 @@ void HardwareInterfaceNode::Stop() {
     motor_debug_timer_->cancel();
   }
 
-  if (power_info_timer_) {
-    power_info_timer_->cancel();
+  if (power_board_info_timer_) {
+    power_board_info_timer_->cancel();
+  }
+  if (power_system_info_timer_) {
+    power_system_info_timer_->cancel();
   }
 }
 
@@ -92,11 +99,20 @@ bool HardwareInterfaceNode::CreateTimer() {  // 检查参数是否存在
       LOG(INFO) << "Create motor_debug timer success";
     }
 
-    if (mapping_periods.contains("power_info") && !power_info_timer_) {
-      power_info_timer_ = this->create_wall_timer(
-          std::chrono::milliseconds(static_cast<int>(mapping_periods.at("power_info") * math::kSecondToMilliSecond)),
-          std::bind(&HardwareInterfaceNode::PublishPowerInfo, this));
-      LOG(INFO) << "Create power_info timer success";
+    if (mapping_periods.contains("power_board_info") && !power_board_info_timer_) {
+      power_board_info_timer_ = this->create_wall_timer(
+          std::chrono::milliseconds(
+              static_cast<int>(mapping_periods.at("power_board_info") * math::kSecondToMilliSecond)),
+          std::bind(&HardwareInterfaceNode::PublishPowerBoardInfo, this));
+      LOG(INFO) << "Create power_board_info timer success";
+    }
+
+    if (mapping_periods.contains("power_system_info") && !power_system_info_timer_) {
+      power_system_info_timer_ = this->create_wall_timer(
+          std::chrono::milliseconds(
+              static_cast<int>(mapping_periods.at("power_system_info") * math::kSecondToMilliSecond)),
+          std::bind(&HardwareInterfaceNode::PublishPowerSystemInfo, this));
+      LOG(INFO) << "Create power_system_info timer success";
     }
 
     return true;
@@ -119,7 +135,8 @@ bool HardwareInterfaceNode::CreatePublisher() {
   imu_msg_ = std::make_shared<interface_protocol::msg::ImuInfo>();
   gamepad_msg_ = std::make_shared<interface_protocol::msg::GamepadKeys>();
   motor_debug_msg_ = std::make_shared<interface_protocol::msg::MotorDebug>();
-  power_info_msg_ = std::make_shared<interface_protocol::msg::PowerInfo>();
+  power_board_info_msg_ = std::make_shared<interface_protocol::msg::PowerInfo>();
+  power_system_info_msg_ = std::make_shared<interface_protocol::msg::PowerSystemInfo>();
   joint_state_msg_ = std::make_shared<interface_protocol::msg::JointState>();
   joint_command_feedback_msg_ = std::make_shared<interface_protocol::msg::JointCommand>();
 
@@ -138,10 +155,15 @@ bool HardwareInterfaceNode::CreatePublisher() {
           this->create_publisher<interface_protocol::msg::MotorDebug>(publish_topics.at("motor_debug"), qos_reliable);
       LOG(INFO) << "Create " << publish_topics.at("motor_debug") << " publisher success";
     }
-    if (publish_topics.contains("power_info")) {
-      power_info_pub_ =
-          this->create_publisher<interface_protocol::msg::PowerInfo>(publish_topics.at("power_info"), qos);
-      LOG(INFO) << "Create " << publish_topics.at("power_info") << " publisher success";
+    if (publish_topics.contains("power_board_info")) {
+      power_board_info_pub_ = this->create_publisher<interface_protocol::msg::PowerInfo>(
+          publish_topics.at("power_board_info"), qos);
+      LOG(INFO) << "Create " << publish_topics.at("power_board_info") << " publisher success";
+    }
+    if (publish_topics.contains("power_system_info")) {
+      power_system_info_pub_ = this->create_publisher<interface_protocol::msg::PowerSystemInfo>(
+          publish_topics.at("power_system_info"), qos);
+      LOG(INFO) << "Create " << publish_topics.at("power_system_info") << " publisher success";
     }
     if (publish_topics.contains("motor_state")) {
       motor_state_publisher_ =
@@ -205,7 +227,13 @@ void HardwareInterfaceNode::PublishImuInfo() {
 
   // Gets current imu info
   const auto& imu_data = data_store_->imu_info.Get();
+  if (!imu_data->has_frame || (last_published_imu_tid_.has_value() && *last_published_imu_tid_ == imu_data->tid)) {
+    return;
+  }
+  last_published_imu_tid_ = imu_data->tid;
+
   ToRos2Msg(*imu_data, *imu_msg_);
+  imu_msg_->header.stamp = this->now();
   imu_pub_->publish(*imu_msg_);
 }
 
@@ -276,26 +304,73 @@ void HardwareInterfaceNode::PublishMotorDebug() {
   motor_debug_pub_->publish(*motor_debug_msg_);
 }
 
-void HardwareInterfaceNode::PublishPowerInfo() {
-  if (!power_info_pub_) {
+void HardwareInterfaceNode::PublishPowerBoardInfo() {
+  if (!power_board_info_pub_) {
     return;
   }
 
-  // Gets power info data from variant store
-  auto power_info_data = power_info_subscriber_.Get();
-  if (!power_info_data) {
+  auto power_system_info = power_system_info_subscriber_.Get();
+  if (!power_system_info) {
     return;
   }
 
-  // Converts data to ROS2 message
-  power_info_msg_->enable = power_info_data->enable;
-  power_info_msg_->percentage = power_info_data->percentage;
-  power_info_msg_->voltage = power_info_data->voltage;
-  power_info_msg_->current = power_info_data->current;
-  power_info_msg_->current_limit = power_info_data->current_limit;
-  power_info_msg_->error_code = power_info_data->error_code;
+  const auto& power_board_info = power_system_info->power_board_info;
+  power_board_info_msg_->enable = power_board_info.enable;
+  power_board_info_msg_->percentage = power_board_info.percentage;
+  power_board_info_msg_->voltage = power_board_info.voltage;
+  power_board_info_msg_->current = power_board_info.current;
+  power_board_info_msg_->current_limit = power_board_info.current_limit;
+  power_board_info_msg_->error_code = power_board_info.error_code;
+  power_board_info_pub_->publish(*power_board_info_msg_);
+}
 
-  power_info_pub_->publish(*power_info_msg_);
+void HardwareInterfaceNode::PublishPowerSystemInfo() {
+  if (!power_system_info_pub_) {
+    return;
+  }
+
+  auto power_system_info = power_system_info_subscriber_.Get();
+  if (!power_system_info) {
+    return;
+  }
+
+  power_system_info_msg_->battery_timestamp = power_system_info->battery_timestamp;
+
+  const auto& power_board_info = power_system_info->power_board_info;
+  auto& power_info_msg = power_system_info_msg_->power_info;
+  power_info_msg.enable = power_board_info.enable;
+  power_info_msg.percentage = power_board_info.percentage;
+  power_info_msg.voltage = power_board_info.voltage;
+  power_info_msg.current = power_board_info.current;
+  power_info_msg.current_limit = power_board_info.current_limit;
+  power_info_msg.error_code = power_board_info.error_code;
+
+  const auto& battery_info = power_system_info->battery_info;
+  auto& battery_info_msg = power_system_info_msg_->battery_info;
+  battery_info_msg.soc = battery_info.soc;
+  battery_info_msg.bms_type = battery_info.bms_type;
+  battery_info_msg.bms_current = battery_info.bms_current;
+  battery_info_msg.total_voltage = battery_info.total_voltage;
+  battery_info_msg.temp = battery_info.temp;
+  battery_info_msg.charge_count = battery_info.charge_count;
+  battery_info_msg.capacity_remaining = battery_info.capacity_remaining;
+  battery_info_msg.protect_word = battery_info.protect_word;
+  battery_info_msg.error_word = battery_info.error_word;
+  battery_info_msg.cell_max_voltage = battery_info.cell_max_voltage;
+  battery_info_msg.cell_min_voltage = battery_info.cell_min_voltage;
+  battery_info_msg.battery_status = battery_info.battery_status;
+  battery_info_msg.cycle_num = battery_info.cycle_num;
+  battery_info_msg.voltage_diff = battery_info.voltage_diff;
+  battery_info_msg.soh = battery_info.soh;
+  battery_info_msg.sop = battery_info.sop;
+  battery_info_msg.ntc0 = battery_info.ntc0;
+  battery_info_msg.ntc1 = battery_info.ntc1;
+  battery_info_msg.ntc2 = battery_info.ntc2;
+  battery_info_msg.ntc3 = battery_info.ntc3;
+  battery_info_msg.ntc4 = battery_info.ntc4;
+  battery_info_msg.ntc5 = battery_info.ntc5;
+
+  power_system_info_pub_->publish(*power_system_info_msg_);
 }
 
 void HardwareInterfaceNode::PublishMotorState() {

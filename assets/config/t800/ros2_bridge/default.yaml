@@ -12,12 +12,14 @@ hardware_interface_node:
     joint_state: 0.002
     gamepad_keys: 0.02
     motor_debug: 0.01
-    power_info: 0.05
+    power_board_info: 0.05
+    power_system_info: 0.05
   publish_topics:
     imu_info: /hardware/imu_info
     gamepad_keys: /hardware/gamepad_keys
     motor_debug: /hardware/motor_debug
-    power_info: /hardware/power_info
+    power_board_info: /hardware/power_info
+    power_system_info: /hardware/power_system_info
     motor_state: /hardware/motor_state
     motor_command: /hardware/motor_command
     joint_state: /hardware/joint_state

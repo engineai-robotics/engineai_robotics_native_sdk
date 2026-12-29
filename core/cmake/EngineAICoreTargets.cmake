@@ -190,7 +190,7 @@ set_target_properties(EngineAICore::src_runner_imu PROPERTIES
 add_library(EngineAICore::src_runner_joint_motor_transform_runner SHARED IMPORTED)
 
 set_target_properties(EngineAICore::src_runner_joint_motor_transform_runner PROPERTIES
-  INTERFACE_LINK_LIBRARIES "yaml-cpp::yaml-cpp;glog::glog;fmt::fmt;Eigen3::Eigen;EngineAICore::src_runner_basic;EngineAICore::src_core_estimator_parallel_ankle;EngineAICore::src_core_estimator_parallel_palms"
+  INTERFACE_LINK_LIBRARIES "yaml-cpp::yaml-cpp;glog::glog;fmt::fmt;Eigen3::Eigen;EngineAICore::src_runner_basic;EngineAICore::src_core_estimator_parallel_ankle;EngineAICore::src_core_estimator_parallel_palms;EngineAICore::src_core_model"
   INTERFACE_SOURCES ""
 )
 
@@ -214,7 +214,7 @@ set_target_properties(EngineAICore::src_runner_param_server PROPERTIES
 add_library(EngineAICore::src_runner_sim_publish SHARED IMPORTED)
 
 set_target_properties(EngineAICore::src_runner_sim_publish PROPERTIES
-  INTERFACE_LINK_LIBRARIES "yaml-cpp::yaml-cpp;glog::glog;fmt::fmt;Eigen3::Eigen;EngineAICore::src_runner_basic;lcm"
+  INTERFACE_LINK_LIBRARIES "yaml-cpp::yaml-cpp;glog::glog;fmt::fmt;Eigen3::Eigen;EngineAICore::src_runner_basic;EngineAICore::src_data;lcm"
   INTERFACE_SOURCES ""
 )
 
@@ -222,7 +222,7 @@ set_target_properties(EngineAICore::src_runner_sim_publish PROPERTIES
 add_library(EngineAICore::src_runner_sim_subscribe SHARED IMPORTED)
 
 set_target_properties(EngineAICore::src_runner_sim_subscribe PROPERTIES
-  INTERFACE_LINK_LIBRARIES "yaml-cpp::yaml-cpp;glog::glog;fmt::fmt;Eigen3::Eigen;EngineAICore::src_runner_basic;lcm"
+  INTERFACE_LINK_LIBRARIES "yaml-cpp::yaml-cpp;glog::glog;fmt::fmt;Eigen3::Eigen;EngineAICore::src_runner_basic;EngineAICore::src_data;lcm"
   INTERFACE_SOURCES ""
 )
 
